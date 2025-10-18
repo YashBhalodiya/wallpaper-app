@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useState } from "react";
 import {
     Dimensions,
     Image,
@@ -8,11 +9,42 @@ import {
     StyleSheet,
     View,
 } from "react-native";
+import Toast, { BaseToast } from "react-native-toast-message";
+
+const toastConfig = {
+  success: (props) => (
+    <BaseToast
+      {...props}
+      style={{ borderLeftColor: "green", backgroundColor: "#222" }}
+      text1Style={{ color: "white", fontWeight: "bold" }}
+      text2Style={{ color: "#ddd" }}
+    />
+  ),
+  error: (props) => (
+    <BaseToast
+      {...props}
+      style={{ borderLeftColor: "red", backgroundColor: "#222" }}
+      text1Style={{ color: "white", fontWeight: "bold" }}
+      text2Style={{ color: "#ddd" }}
+    />
+  ),
+};
 
 const { width, height } = Dimensions.get("window");
 
 const ImagePreviewModal = ({ visible, image, onClose }) => {
+  const [liked, setLiked] = useState(false);
   if (!image) return null;
+
+  const onLike = () => {
+    // Handle like action
+    setLiked((prev) => !prev);
+    Toast.show({
+      type: "success",
+      text1: "Image liked",
+    });
+    console.log("Image liked");
+  };
 
   return (
     <Modal
@@ -37,16 +69,17 @@ const ImagePreviewModal = ({ visible, image, onClose }) => {
           />
           <View style={styles.actionRow}>
             <Pressable style={styles.actionButton} onPress={null}>
-              <Ionicons name="download" size={28} color="#fff" />
+              <Ionicons name="download-outline" size={28} color="#fff" />
+            </Pressable>
+            <Pressable style={styles.actionButton} onPress={onLike}>
+              <Ionicons name={liked ? "heart" : "heart-outline"} size={28} color="#fff" />
             </Pressable>
             <Pressable style={styles.actionButton} onPress={null}>
-              <Ionicons name="heart" size={28} color="#fff" />
-            </Pressable>
-            <Pressable style={styles.actionButton} onPress={null}>
-              <Ionicons name="share" size={28} color="#fff" />
+              <Ionicons name="share-social-outline" size={28} color="#fff" />
             </Pressable>
           </View>
         </View>
+        <Toast config={toastConfig} />
       </View>
     </Modal>
   );
